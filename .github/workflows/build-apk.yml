@@ -116,8 +116,11 @@ jobs:
           set -euo pipefail
           APK="android-project/memory_chess_android/app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK"
-          unzip -p "$APK" classes.dex | strings | grep -q 'Lcom/example/memorychess/MainActivity;'
-          unzip -p "$APK" classes.dex | strings | grep -q 'android/webkit/WebView'
+          DEX_DIR="$(mktemp -d)"
+          unzip -q "$APK" 'classes*.dex' -d "$DEX_DIR"
+          cat "$DEX_DIR"/classes*.dex | strings > "$DEX_DIR/all-classes.txt"
+          grep -q 'Lcom/example/memorychess/MainActivity;' "$DEX_DIR/all-classes.txt"
+          grep -q 'android/webkit/WebView' "$DEX_DIR/all-classes.txt"
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
